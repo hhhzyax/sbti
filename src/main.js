@@ -3,12 +3,14 @@ import { loadJSON } from './utils.js'
 import { Quiz } from './quiz.js'
 import { showResult } from './result.js'
 
+const base = import.meta.env.BASE_URL
+
 async function init() {
   const [questions, dimensions, types, config] = await Promise.all([
-    loadJSON('./data/questions.json'),
-    loadJSON('./data/dimensions.json'),
-    loadJSON('./data/types.json'),
-    loadJSON('./data/config.json'),
+    loadJSON(`${base}data/questions.json`),
+    loadJSON(`${base}data/dimensions.json`),
+    loadJSON(`${base}data/types.json`),
+    loadJSON(`${base}data/config.json`),
   ])
 
   const quiz = new Quiz(questions, dimensions, types, config)
