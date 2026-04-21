@@ -11,6 +11,8 @@ export class Quiz {
     this.currentIndex = 0
     this.answers = {}
     this.onFinish = null
+    this._autoAdvanceTimer = null
+    this._renderTimer = null
 
     this.$progress = document.getElementById('progress-fill')
     this.$progressText = document.getElementById('progress-text')
@@ -34,6 +36,7 @@ export class Quiz {
   }
 
   render() {
+    clearTimeout(this._renderTimer)
     const q = this.questions[this.currentIndex]
     const total = this.questions.length
     const pct = ((this.currentIndex + 1) / total) * 100
@@ -73,7 +76,7 @@ export class Quiz {
     if (wrap && wrap.style.opacity !== '0') {
       wrap.style.transition = 'opacity 0.15s ease'
       wrap.style.opacity = '0'
-      setTimeout(doRender, 150)
+      this._renderTimer = setTimeout(doRender, 150)
     } else {
       doRender()
     }
@@ -86,10 +89,13 @@ export class Quiz {
     this.$nextBtn.disabled = false
     storage.set(STORAGE_KEY, { answers: this.answers, index: this.currentIndex })
 
-    setTimeout(() => this.next(), 400)
+    clearTimeout(this._autoAdvanceTimer)
+    this._autoAdvanceTimer = setTimeout(() => this.next(), 400)
   }
 
   next() {
+    clearTimeout(this._autoAdvanceTimer)
+    this._autoAdvanceTimer = null
     if (this.currentIndex < this.questions.length - 1) {
       this.currentIndex++
       this.render()
@@ -99,6 +105,8 @@ export class Quiz {
   }
 
   prev() {
+    clearTimeout(this._autoAdvanceTimer)
+    this._autoAdvanceTimer = null
     if (this.currentIndex > 0) {
       this.currentIndex--
       this.render()
@@ -106,6 +114,10 @@ export class Quiz {
   }
 
   finish() {
+    clearTimeout(this._autoAdvanceTimer)
+    this._autoAdvanceTimer = null
+    if (this._finished) return
+    this._finished = true
     storage.remove(STORAGE_KEY)
     showPage('loading-page')
     setTimeout(() => {
